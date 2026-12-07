@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "@t3-oss/env-core": "0.13.11",
-    "ioredis": "6.0.0",
+    "ioredis": "6.1.0",
     "pino": "10.4.0",
     "zod": "4.6.7"
   },
