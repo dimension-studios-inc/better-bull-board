@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.4](https://github.com/dimension-studios-inc/better-bull-board/compare/client-v0.2.3...client-v0.2.4) (2026-12-07)
+
+
+### Bug fixes
+
+* **deps:** update dependencies ([#458](https://github.com/dimension-studios-inc/better-bull-board/issues/458)) ([279cf79](https://github.com/dimension-studios-inc/better-bull-board/commit/279cf79b159b0fd28b021acc5bc61fde940ce89f))
+* **deps:** update dependencies ([#467](https://github.com/dimension-studios-inc/better-bull-board/issues/467)) ([3dce107](https://github.com/dimension-studios-inc/better-bull-board/commit/3dce1073f414f8e6e5273ee384a0c840e0209405))
+* **deps:** update dependencies ([#477](https://github.com/dimension-studios-inc/better-bull-board/issues/477)) ([9725f1f](https://github.com/dimension-studios-inc/better-bull-board/commit/9725f1f697f88a03f00a8f9ff13d150ab94f2562))
+* **deps:** update dependencies ([#480](https://github.com/dimension-studios-inc/better-bull-board/issues/480)) ([0fe5a7b](https://github.com/dimension-studios-inc/better-bull-board/commit/0fe5a7b7b6058586f30ff4e7e92988a75b6ce481))
+
 ## [0.2.3](https://github.com/dimension-studios-inc/better-bull-board/compare/client-v0.2.2...client-v0.2.3) (2026-11-18)
 
 
