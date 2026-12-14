@@ -23,7 +23,7 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@shadcn/lint": "0.2.5",
-    "@vercel/nft": "1.11.16",
+    "@vercel/nft": "1.11.18",
     "knip": "6.49.0",
     "lefthook": "2.2.4",
     "oxfmt": "0.80.0",
