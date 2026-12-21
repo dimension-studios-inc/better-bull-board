@@ -48,7 +48,7 @@
     "@better-bull-board/typescript-config": "workspace:*",
     "@types/node": "26.6.11",
     "bullmq": "6.7.10",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2"
   },
   "peerDependencies": {
