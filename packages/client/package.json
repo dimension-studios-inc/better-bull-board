@@ -40,14 +40,14 @@
   },
   "dependencies": {
     "@t3-oss/env-core": "0.13.11",
-    "ioredis": "6.1.0",
+    "ioredis": "6.1.1",
     "pino": "10.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@better-bull-board/typescript-config": "workspace:*",
     "@types/node": "26.6.11",
-    "bullmq": "6.7.10",
+    "bullmq": "6.7.13",
     "tsdown": "0.23.8",
     "typescript": "7.0.2"
   },
