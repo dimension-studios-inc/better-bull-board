@@ -1,3 +1,5 @@
+import type { IncomingMessage } from "node:http"
+
 import { logger } from "@rharkor/logger"
 import { type WebSocket, WebSocketServer } from "ws"
 
@@ -21,6 +23,21 @@ export interface WebSocketMessage {
   }
 }
 
+// Tickets are issued to signed-in users by the app (POST /api/websocket-ticket) and used once
+const checkTicket = async (
+  request: IncomingMessage,
+  callback: (accepted: boolean, code?: number) => void,
+) => {
+  try {
+    const ticket = new URL(request.url ?? "/", "http://localhost").searchParams.get("ticket")
+    const accepted = ticket ? await redis.getdel(`bbb:websocket-ticket:${ticket}`) : null
+    callback(accepted !== null, 401)
+  } catch (error) {
+    logger.error("Failed to check a WebSocket ticket", { error })
+    callback(false, 503)
+  }
+}
+
 class BullBoardWebSocketServer {
   private wss: WebSocketServer
   private clients: Set<WebSocket> = new Set()
@@ -35,6 +52,9 @@ class BullBoardWebSocketServer {
     this.wss = new WebSocketServer({
       port: env.WEBSOCKET_PORT,
       perMessageDeflate: false,
+      verifyClient: ({ req }, callback) => {
+        void checkTicket(req, callback)
+      },
     })
     this.setupWebSocketServer()
     void this.setupRedisSubscriber()

@@ -3,6 +3,10 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { createWebSocketTicketApiRoute } from "~/app/api/websocket-ticket/schemas"
+import { useAuth } from "~/lib/auth/context"
+import { apiFetch } from "~/lib/utils/client"
+
 type WebSocketMessage = {
   type:
     | "job-refresh"
@@ -31,6 +35,8 @@ export interface UseWebSocketOptions {
   autoReconnect?: boolean
 }
 
+const fetchTicket = apiFetch({ apiRoute: createWebSocketTicketApiRoute, body: undefined })
+
 const useWebSocket = (options: UseWebSocketOptions) => {
   const {
     WEBSOCKET_URL,
@@ -44,6 +50,7 @@ const useWebSocket = (options: UseWebSocketOptions) => {
   } = options
 
   const queryClient = useQueryClient()
+  const isSignedIn = useAuth().user !== null
   const [isConnected, setIsConnected] = useState(false)
   const [connectionAttempts, setConnectionAttempts] = useState(0)
   // Bumped to open a new connection: each effect run owns exactly one socket
@@ -90,35 +97,12 @@ const useWebSocket = (options: UseWebSocketOptions) => {
   )
 
   useEffect(() => {
+    if (!isSignedIn) return undefined
+
     let disposed = false
-    // WEBSOCKET_URL is validated as a URL by env.ts, so the constructor doesn't throw
-    const ws = new WebSocket(WEBSOCKET_URL)
-    websocketRef.current = ws
+    let ws: WebSocket | undefined
 
-    ws.addEventListener("open", () => {
-      if (disposed) return
-      setIsConnected(true)
-      attemptsRef.current = 0
-      setConnectionAttempts(0)
-      onConnect?.()
-      console.log("🔗 WebSocket connected")
-    })
-
-    ws.addEventListener("message", (event: MessageEvent<string>) => {
-      if (disposed) return
-
-      try {
-        const message = JSON.parse(event.data) as WebSocketMessage
-        if (message.data.id === "connected") return
-
-        invalidateQueries(message)
-        onMessage?.(message)
-      } catch (error) {
-        console.error("Failed to parse WebSocket message:", error)
-      }
-    })
-
-    ws.addEventListener("close", () => {
+    const handleDisconnect = () => {
       if (disposed) return
       setIsConnected(false)
       onDisconnect?.()
@@ -131,17 +115,58 @@ const useWebSocket = (options: UseWebSocketOptions) => {
       if (autoReconnect && attemptsRef.current < maxReconnectAttempts) {
         setIsReconnectPending(true)
       }
-    })
+    }
 
-    ws.addEventListener("error", (error) => {
+    const connect = async () => {
+      // A ticket opens one connection, so each attempt needs its own
+      const { ticket } = await fetchTicket()
       if (disposed) return
-      console.error("WebSocket error:", error)
-      onError?.(error)
+
+      const url = new URL(WEBSOCKET_URL)
+      url.searchParams.set("ticket", ticket)
+      ws = new WebSocket(url)
+      websocketRef.current = ws
+
+      ws.addEventListener("open", () => {
+        if (disposed) return
+        setIsConnected(true)
+        attemptsRef.current = 0
+        setConnectionAttempts(0)
+        onConnect?.()
+        console.log("🔗 WebSocket connected")
+      })
+
+      ws.addEventListener("message", (event: MessageEvent<string>) => {
+        if (disposed) return
+
+        try {
+          const message = JSON.parse(event.data) as WebSocketMessage
+          if (message.data.id === "connected") return
+
+          invalidateQueries(message)
+          onMessage?.(message)
+        } catch (error) {
+          console.error("Failed to parse WebSocket message:", error)
+        }
+      })
+
+      ws.addEventListener("close", handleDisconnect)
+
+      ws.addEventListener("error", (error) => {
+        if (disposed) return
+        console.error("WebSocket error:", error)
+        onError?.(error)
+      })
+    }
+
+    connect().catch((error: unknown) => {
+      console.error("Failed to get a WebSocket ticket:", error)
+      handleDisconnect()
     })
 
     return () => {
       disposed = true
-      ws.close()
+      ws?.close()
       websocketRef.current = null
       setIsConnected(false)
     }
@@ -149,6 +174,7 @@ const useWebSocket = (options: UseWebSocketOptions) => {
     // Not read: bumping it re-runs the effect, which opens a new socket
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
     connectionKey,
+    isSignedIn,
     onConnect,
     onDisconnect,
     onError,
