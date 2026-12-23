@@ -64,8 +64,8 @@ const useWebSocket = (options: UseWebSocketOptions) => {
     (message: WebSocketMessage) => {
       switch (message.type) {
         case "job-refresh":
-          void queryClient.invalidateQueries({ queryKey: ["jobs/table"] })
-          void queryClient.invalidateQueries({ queryKey: ["jobs/stats"] })
+          // Sent every second: restarting a slower query each time would pile them up on the server
+          void queryClient.invalidateQueries({ queryKey: ["jobs/table"] }, { cancelRefetch: false })
           void queryClient.invalidateQueries({ queryKey: ["schedulers/table"] })
           break
         case "single-job-refresh":

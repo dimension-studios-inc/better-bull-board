@@ -362,7 +362,7 @@ export const createBetterBullBoardMcpServer = (options: BetterBullBoardMcpServer
     {
       title: "List Better Bull Board Jobs",
       description:
-        "List job runs with filters for queue, status, tags, search text, created date bounds, sorting, and cursor pagination. This does not return job payload data.",
+        "List job runs with filters for queue, status, tags, search text (part of a queue name, job name or failure message, or an exact job or run id), created date bounds, sorting, and cursor pagination. This does not return job payload data.",
       inputSchema: listJobsInputSchema,
       outputSchema: mcpListJobsOutputSchema,
       annotations: {

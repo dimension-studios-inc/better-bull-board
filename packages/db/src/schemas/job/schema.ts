@@ -80,6 +80,10 @@ export const jobRunsTable = pgTable(
       t.id,
     ),
     index("ix_job_runs_job").on(t.jobId),
+    // Only holds the runs whose name the search cannot find by queue
+    index("ix_job_runs_own_name_created_at_job_id_id")
+      .on(t.createdAt, t.jobId, t.id)
+      .where(sql`${t.name} <> ${t.queue}`),
     // Latest runs of a scheduler, for the schedulers page
     index("ix_job_runs_repeat_key_created_at")
       .on(t.repeatJobKey, t.createdAt)
@@ -95,8 +99,8 @@ export const jobRunsSelectSchema = createSelectSchema(jobRunsTable)
 export const jobLogsTable = pgTable(
   "job_logs",
   {
+    // No primary key: a log is always read through its run, and the index would cost as much as the one below
     id: uuid()
-      .primaryKey()
       .notNull()
       .default(sql`uuid_generate_v7()`),
     jobRunId: uuid("job_run_id")

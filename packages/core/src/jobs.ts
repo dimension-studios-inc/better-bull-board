@@ -1,4 +1,4 @@
-import { jobLogsTable, jobRunsTable, jobStatusEnum } from "@better-bull-board/db"
+import { jobLogsTable, jobRunsTable, jobStatusEnum, queuesTable } from "@better-bull-board/db"
 import { db } from "@better-bull-board/db/server"
 import {
   and,
@@ -93,29 +93,70 @@ const parseCreatedBoundary = ({
   return date
 }
 
+// One condition per way to match, each served by an index
+const getSearchConditions = async (search: string) => {
+  const pattern = `%${search}%`
+  const matchingQueues = await db
+    .select({ name: queuesTable.name })
+    .from(queuesTable)
+    .where(ilike(queuesTable.name, pattern))
+
+  return [
+    ...matchingQueues.map((row) => eq(jobRunsTable.queue, row.name)),
+    and(sql`${jobRunsTable.name} <> ${jobRunsTable.queue}`, ilike(jobRunsTable.name, pattern)),
+    eq(jobRunsTable.jobId, search),
+    and(eq(jobRunsTable.status, "failed"), ilike(jobRunsTable.errorMessage, pattern)),
+    ...(z.uuid().safeParse(search).success ? [eq(jobRunsTable.id, search)] : []),
+  ]
+}
+
+/**
+ * The next runs by creation date that match a search. Reads the first ones of each way to match: with a single
+ * OR, Postgres walks the runs by date, which reads all of them when few or none match.
+ */
+const isAmongNextMatches = async ({
+  search,
+  conditions,
+  direction,
+  limit,
+}: {
+  search: string
+  conditions: (SQL | undefined)[]
+  direction: SortDirection
+  limit: number
+}) => {
+  const order = direction === "desc" ? desc : asc
+  const orderBy = [order(jobRunsTable.createdAt), order(jobRunsTable.jobId), order(jobRunsTable.id)]
+  const matches = (await getSearchConditions(search)).map(
+    (condition) =>
+      sql`(${db
+        .select({
+          id: jobRunsTable.id,
+          createdAt: jobRunsTable.createdAt,
+          jobId: jobRunsTable.jobId,
+        })
+        .from(jobRunsTable)
+        .where(and(condition, ...conditions))
+        .orderBy(...orderBy)
+        .limit(limit)})`,
+  )
+
+  // UNION, not UNION ALL: a run can match in several ways
+  return sql`${jobRunsTable.id} IN (
+    SELECT id FROM (${sql.join(matches, sql` UNION `)}) AS job_runs
+    ORDER BY ${sql.join(orderBy, sql`, `)} LIMIT ${limit}
+  )`
+}
+
 // Shared by the listing, the count and the bulk actions so they always target the same runs
 const getJobFilterConditions = ({
-  search,
   queue,
   status,
   tags,
   createdFrom,
   createdTo,
-}: z.output<typeof jobFiltersSchema>) => {
+}: Omit<z.output<typeof jobFiltersSchema>, "search">) => {
   const conditions: (SQL | undefined)[] = []
-
-  if (search) {
-    const searchConditions = [
-      ilike(jobRunsTable.name, `%${search}%`),
-      ilike(jobRunsTable.queue, `%${search}%`),
-      ilike(jobRunsTable.jobId, `%${search}%`),
-      ilike(jobRunsTable.errorMessage, `%${search}%`),
-    ]
-    if (z.uuid().safeParse(search).success) {
-      searchConditions.push(eq(jobRunsTable.id, search))
-    }
-    conditions.push(or(...searchConditions))
-  }
 
   if (queue && queue !== "all") {
     conditions.push(eq(jobRunsTable.queue, queue))
@@ -288,6 +329,19 @@ export const listJobs = async (input: z.input<typeof listJobsInputSchema> = {}) 
       )
     }
 
+    if (parsed.search) {
+      conditions.push(
+        sortBy === "createdAt"
+          ? await isAmongNextMatches({
+              search: parsed.search,
+              conditions: [...conditions],
+              direction: getOrderDirection(cursorDirection, sortDirection),
+              limit: limit + 1,
+            })
+          : or(...(await getSearchConditions(parsed.search))),
+      )
+    }
+
     const rows = await db
       .select(jobTableColumns)
       .from(jobRunsTable)
@@ -323,6 +377,8 @@ export const listJobs = async (input: z.input<typeof listJobsInputSchema> = {}) 
 
 export const countJobs = async (input: z.input<typeof jobFiltersSchema> = {}) => {
   const filters = jobFiltersSchema.parse(input)
+  const conditions = getJobFilterConditions(filters)
+  if (filters.search) conditions.push(or(...(await getSearchConditions(filters.search))))
 
   const [row] = await db
     .select({
@@ -335,7 +391,7 @@ export const countJobs = async (input: z.input<typeof jobFiltersSchema> = {}) =>
       ),
     })
     .from(jobRunsTable)
-    .where(and(...getJobFilterConditions(filters)))
+    .where(and(...conditions))
 
   return countJobsOutputSchema.parse({
     total: row?.total ?? 0,
@@ -358,13 +414,20 @@ export const listJobRunKeys = async ({
   cursor: { createdAt: Date; jobId: string; id: string } | null
   limit: number
 }) => {
+  const { search, ...otherFilters } = jobFiltersSchema.parse(filters)
   const conditions = [
-    ...getJobFilterConditions(jobFiltersSchema.parse(filters)),
+    ...getJobFilterConditions(otherFilters),
     inArray(jobRunsTable.status, [...statuses]),
   ]
 
   if (cursor) {
     conditions.push(getCreatedAtCursorComparison({ ...cursor, useLessThan: true }))
+  }
+
+  if (search) {
+    conditions.push(
+      await isAmongNextMatches({ search, conditions: [...conditions], direction: "desc", limit }),
+    )
   }
 
   return db
