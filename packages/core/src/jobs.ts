@@ -1,4 +1,10 @@
-import { jobLogsTable, jobRunsTable, jobStatusEnum, queuesTable } from "@better-bull-board/db"
+import {
+  dashboardQueueHourlyStatsTable,
+  jobLogsTable,
+  jobRunsTable,
+  jobStatusEnum,
+  queuesTable,
+} from "@better-bull-board/db"
 import { db } from "@better-bull-board/db/server"
 import {
   and,
@@ -96,15 +102,23 @@ const parseCreatedBoundary = ({
 // One condition per way to match, each served by an index
 const getSearchConditions = async (search: string) => {
   const pattern = `%${search}%`
+  // The dashboard totals still name the queues deleted since, whose runs are kept until retention
   const matchingQueues = await db
     .select({ name: queuesTable.name })
     .from(queuesTable)
     .where(ilike(queuesTable.name, pattern))
+    .union(
+      db
+        .select({ name: dashboardQueueHourlyStatsTable.queue })
+        .from(dashboardQueueHourlyStatsTable)
+        .where(ilike(dashboardQueueHourlyStatsTable.queue, pattern)),
+    )
 
   return [
     ...matchingQueues.map((row) => eq(jobRunsTable.queue, row.name)),
     and(sql`${jobRunsTable.name} <> ${jobRunsTable.queue}`, ilike(jobRunsTable.name, pattern)),
     eq(jobRunsTable.jobId, search),
+    eq(jobRunsTable.repeatJobKey, search),
     and(eq(jobRunsTable.status, "failed"), ilike(jobRunsTable.errorMessage, pattern)),
     ...(z.uuid().safeParse(search).success ? [eq(jobRunsTable.id, search)] : []),
   ]

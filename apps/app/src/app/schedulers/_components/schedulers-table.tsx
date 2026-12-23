@@ -157,7 +157,7 @@ export function SchedulersTable() {
   const schedulers = data?.schedulers ?? []
 
   const getSchedulerRunsHref = (scheduler: Scheduler) =>
-    // Scheduler job ids are "repeat:<key>:<timestamp>", which the runs search matches
+    // The runs search matches the key of the scheduler that created a run
     getRunsHref({ queue: scheduler.queue, search: scheduler.key })
 
   const handleRowClick = (event: React.MouseEvent<HTMLElement>, scheduler: Scheduler) => {
