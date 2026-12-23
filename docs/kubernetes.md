@@ -5,7 +5,6 @@ Manifests live in `k8s/`. App and ingest images for this repo are built and roll
 ## Architecture
 
 - **PostgreSQL** (in-cluster): custom image with pg_uuidv7 (`k8s/03-postgres.yaml`)
-- **ClickHouse** (external): analytics for job metrics and logs — not in these manifests; set `CLICKHOUSE_URL` in `k8s/.env`
 - **Redis / Dragonfly** (external): queues and caching — not in these manifests
 - **App**: Next.js UI (`deployment/bbb-app`)
 - **Ingest**: Redis Streams consumer (`statefulset/bbb-ingest`)
@@ -18,12 +17,11 @@ Both app and ingest are horizontally scalable. Job and log events are partitione
 - Ingress controller (nginx-ingress recommended)
 - Cert-manager or another TLS termination path (optional)
 - External Redis/Dragonfly
-- External ClickHouse
 - Container registry for images (this repo uses `public.ecr.aws/n5q7l0s4`)
 
 ## Deploy
 
-Copy `k8s/.env.example` to `k8s/.env` and fill in secrets, Redis, ClickHouse, and domains.
+Copy `k8s/.env.example` to `k8s/.env` and fill in secrets, Redis and domains.
 
 ```bash
 set -a && source k8s/.env && set +a

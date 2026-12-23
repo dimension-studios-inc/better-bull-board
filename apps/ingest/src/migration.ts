@@ -8,7 +8,7 @@ import { Client } from "pg"
 import { env } from "./lib/env"
 
 /**
- * Runs database migrations for both PostgreSQL and ClickHouse
+ * Runs the PostgreSQL migrations
  * Only executes when ENV is set to 'production'
  */
 export async function migrateDatabases(): Promise<void> {

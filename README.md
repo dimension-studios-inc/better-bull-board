@@ -30,12 +30,13 @@ Also there's no way to know if the queue / scheduler still exists or not when yo
 
 ## Data retention
 
-As for clickhouse we have a retention policy of 30 days. For postgres the ingester will setup a timeout that delete the data after 30 days.
+Every hour, the ingester deletes the data older than `AUTO_DELETE_POSTGRES_DATA` (in milliseconds). Without it, only the dashboard statistics older than 30 days are deleted.
 
 We are clearing the data from the following entities:
 
 - Job Runs
 - Job Logs
+- Dashboard statistics
 
 ## Local development
 
