@@ -30,12 +30,13 @@ Also there's no way to know if the queue / scheduler still exists or not when yo
 
 ## Data retention
 
-Every hour, the ingester deletes the data older than `AUTO_DELETE_POSTGRES_DATA` (in milliseconds). Nothing is deleted when it is not set.
+Every hour, the ingester deletes the data older than `AUTO_DELETE_POSTGRES_DATA` (in milliseconds). Without it, only the dashboard statistics older than 30 days are deleted.
 
 We are clearing the data from the following entities:
 
 - Job Runs
 - Job Logs
+- Dashboard statistics
 
 ## Local development
 
