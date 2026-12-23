@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.8.0](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.7.3...v1.8.0) (2026-12-23)
+
+
+### Features
+
+* **k8s:** alert when a pod runs out of memory ([#508](https://github.com/dimension-studios-inc/better-bull-board/issues/508)) ([6efe1b3](https://github.com/dimension-studios-inc/better-bull-board/commit/6efe1b32926b613b5dbdf78bc27e5b08c8b0b75c))
+
+
+### Bug fixes
+
+* **app:** limit sign-in attempts and shorten sessions to 30 days ([#504](https://github.com/dimension-studios-inc/better-bull-board/issues/504)) ([db20457](https://github.com/dimension-studios-inc/better-bull-board/commit/db20457d12b52b5afd0120b8601de6f7a9b0c17d))
+* **app:** stop mcp clients from reconnecting every second ([#502](https://github.com/dimension-studios-inc/better-bull-board/issues/502)) ([d9bd7fc](https://github.com/dimension-studios-inc/better-bull-board/commit/d9bd7fcf02307575db3660d2a4c74753220c3eb3))
+* **ingest:** count the runs that finish after their hour in the dashboard ([#506](https://github.com/dimension-studios-inc/better-bull-board/issues/506)) ([ce4168c](https://github.com/dimension-studios-inc/better-bull-board/commit/ce4168c1b7dfcf62ddfaeabbb723df3acf285c7e))
+* **ingest:** require a signed-in user on the websocket ([#503](https://github.com/dimension-studios-inc/better-bull-board/issues/503)) ([eb574dd](https://github.com/dimension-studios-inc/better-bull-board/commit/eb574dd468f59e168af74700aa2e9c5364f6cbea))
+* **k8s:** run postgres 17.12 ([#500](https://github.com/dimension-studios-inc/better-bull-board/issues/500)) ([8c13ade](https://github.com/dimension-studios-inc/better-bull-board/commit/8c13adefe2716f1bfd7097eafd0063bedca332d0))
+
+
+### Performance
+
+* **core:** answer run searches from indexes ([#505](https://github.com/dimension-studios-inc/better-bull-board/issues/505)) ([efee5ed](https://github.com/dimension-studios-inc/better-bull-board/commit/efee5edc6548e5330eff4287628d6c7cd091e01f))
+
 ## [1.7.3](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.7.2...v1.7.3) (2026-12-23)
 
 
