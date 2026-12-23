@@ -1,4 +1,4 @@
-import { jobRunsInsertSchema } from "@better-bull-board/db/schemas/job/schema"
+import { jobRunsInsertSchema, MAX_DELAY_MS } from "@better-bull-board/db/schemas/job/schema"
 import type { Job } from "bullmq"
 import { z } from "zod/v4"
 
@@ -100,7 +100,7 @@ export const formatJobRun = ({
     attempt: job.attemptsMade,
     maxAttempts: job.opts.attempts,
     priority: job.opts.priority,
-    delayMs: job.opts.delay,
+    delayMs: job.opts.delay === undefined ? undefined : Math.min(job.opts.delay, MAX_DELAY_MS),
     backoff: job.opts.backoff,
     // Validated as JSON by jobRunsInsertSchema below.
     data: job.data as JobRunInsert["data"],
