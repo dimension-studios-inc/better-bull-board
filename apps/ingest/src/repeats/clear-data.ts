@@ -1,4 +1,4 @@
-import { jobRunsTable } from "@better-bull-board/db/schemas/job/schema"
+import { jobLogBufferTable, jobRunsTable } from "@better-bull-board/db/schemas/job/schema"
 import { db } from "@better-bull-board/db/server"
 import { logger } from "@rharkor/logger"
 import { formatDistance } from "date-fns"
@@ -28,6 +28,12 @@ export const clearData = () => {
         const start = Date.now()
         const deleteDate = new Date(start - autoDeletePostgresData)
         let deleted = 0
+
+        // Logs whose run never arrived: the resolver would retry them, and warn, every 10 s forever.
+        const { rowCount: orphanLogs } = await db
+          .delete(jobLogBufferTable)
+          .where(lt(jobLogBufferTable.createdAt, deleteDate))
+        if (orphanLogs) logger.info("Deleted buffered logs past retention", { deleted: orphanLogs })
 
         // Batched so each statement stays under the statement timeout: one DELETE over a backlog never
         // finishes, and the backlog then grows every hour. Deleting a run cascades to its logs.
