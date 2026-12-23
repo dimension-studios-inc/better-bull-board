@@ -27,12 +27,11 @@ export ECR_PUBLIC_REGISTRY=public.ecr.aws/<alias>
 
 ## Postgres (manual)
 
-Not rebuilt by CI. Rebuild only when `.docker/db` changes.
+Not rebuilt by CI. Rebuild only when `.docker/db` changes, under a new tag named after the Postgres version, then set that tag in `k8s/03-postgres.yaml` and apply it.
 
 ```bash
-docker build -f .docker/db/Dockerfile -t better-bull-board-postgres .docker/db
-docker tag better-bull-board-postgres:latest ${ECR_PUBLIC_REGISTRY}/better-bull-board-postgres:latest
-docker push ${ECR_PUBLIC_REGISTRY}/better-bull-board-postgres:latest
+docker build --platform linux/amd64 -t ${ECR_PUBLIC_REGISTRY}/better-bull-board-postgres:17.12 .docker/db
+docker push ${ECR_PUBLIC_REGISTRY}/better-bull-board-postgres:17.12
 ```
 
 ## App and ingest (self-hosting)

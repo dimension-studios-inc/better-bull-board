@@ -53,10 +53,10 @@ spec:
             failureThreshold: 3
           resources:
             requests:
-              memory: "2Gi"
+              memory: "768Mi"
               cpu: "250m"
             limits:
-              memory: "2Gi"
+              memory: "768Mi"
               cpu: "500m"
 ---
 apiVersion: v1

@@ -19,8 +19,8 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: bbb-postgres
-          image: public.ecr.aws/n5q7l0s4/better-bull-board-postgres:latest
-          imagePullPolicy: Always
+          # Pinned: a restart must never pull another Postgres major, which would refuse the data directory.
+          image: public.ecr.aws/n5q7l0s4/better-bull-board-postgres@sha256:f07820d6ee4770de8d7813ab42bd902f2e3ebcf51b846f753787ebdcbcbc8fb9
           # Postgres defaults target tiny machines (shared_buffers=128MB, work_mem=4MB): size them for the 8Gi limit.
           # Check with `SHOW shared_buffers` and the cache hit ratio / temp files in pg_stat_database.
           args:
@@ -65,7 +65,7 @@ spec:
             failureThreshold: 6
           resources:
             requests:
-              cpu: "1000m"
+              cpu: "250m"
               memory: "4Gi"
             limits:
               cpu: "2000m"
