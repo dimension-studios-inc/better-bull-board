@@ -15,8 +15,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV API_HOSTNAME=0.0.0.0
 ENV PORT=8080
 
-# Pin matches package.json packageManager. Node runs the build tools; the runner stage is bun only.
-COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/
+# Pin matches package.json packageManager. Node runs the build tools, bun compiles the executable.
+COPY --from=oven/bun:1.5.0-alpine /usr/local/bin/bun /usr/local/bin/
 RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
 #* ---- Prepare stage ----
@@ -44,34 +44,21 @@ ENV NODE_OPTIONS="--max-old-space-size=6144"
 RUN --mount=type=cache,target=/root/.cache/turbo \
   bun run build:ingest
 
-#* ---- Runtime files stage ----
-# Only the files the entries import (Next's standalone approach), like the main repo's service
-# images: `bun install --production` would still ship every workspace package's devDependencies.
-# ingest runs `drizzle-kit migrate` from packages/db at startup, so the CLI and its config are
-# traced too, and the migrations are copied explicitly.
-FROM builder AS runtime-files
-COPY scripts/trace-runtime.ts scripts/
-# Traced with bun, the runner's runtime: bun's own `ws` replaces the package, and the
-# `bun` export condition picks its files.
-RUN bun scripts/trace-runtime.ts \
-  apps/ingest/dist/index.mjs \
-  packages/db/node_modules/drizzle-kit/bin.cjs \
-  packages/db/drizzle.config.ts \
-  /app/runtime \
-  && cp -r packages/db/drizzle /app/runtime/packages/db/
+# One native executable: it starts faster and takes less memory than bun on dist.
+RUN bun build --compile --aot --minify apps/ingest/dist/index.mjs --outfile /app/service
 
 #* ---- Runtime stage ----
-FROM oven/bun:1.4.5-alpine AS runner
-# msgpackr-extract (bullmq) ships a glibc build.
-RUN apk add --no-cache libc6-compat \
+FROM alpine:3.24 AS runner
+RUN apk add --no-cache libstdc++ libgcc ca-certificates \
   && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 --home /home/nodeapp nodeapp
 WORKDIR /app
 ENV NODE_ENV=production \
   HOME=/home/nodeapp
 
-COPY --from=runtime-files --chown=nodeapp:nodejs /app/runtime/ /app/
+COPY --from=builder /app/service /app/service
+# Applied at startup (src/migration.ts)
+COPY packages/db/drizzle packages/db/drizzle
 
 USER nodeapp
-# Exec form: bun is PID 1 and receives SIGTERM directly.
-CMD ["bun", "apps/ingest/dist/index.mjs"]
+CMD ["/app/service"]

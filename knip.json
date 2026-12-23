@@ -3,9 +3,6 @@
   "ignoreWorkspaces": ["packages/_template"],
   "ignoreBinaries": ["check"],
   "workspaces": {
-    ".": {
-      "entry": ["scripts/**"]
-    },
     "packages/bull-demo": {
       "entry": ["debug/*.ts"]
     },

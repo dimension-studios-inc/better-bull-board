@@ -96,13 +96,11 @@ jobs:
             package: "@better-bull-board/app"
             workload: deployment/bbb-app
             container: app
-            extra-inputs: ""
           - image: better-bull-board-ingest
             dockerfile: apps/ingest/Dockerfile
             package: "@better-bull-board/ingest"
             workload: statefulset/bbb-ingest
             container: bbb-ingest
-            extra-inputs: scripts/trace-runtime.ts
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
@@ -136,7 +134,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           DEPLOYED: ${{ steps.deployed.outputs.sha }}
-        run: .github/scripts/image-changed.sh "${{ matrix.package }}" ${{ matrix.extra-inputs }}
+        run: .github/scripts/image-changed.sh "${{ matrix.package }}"
 
       - name: Configure AWS credentials
         if: steps.changes.outputs.changed == 'true'

@@ -23,7 +23,6 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@shadcn/lint": "0.2.5",
-    "@vercel/nft": "1.11.20",
     "knip": "6.53.0",
     "lefthook": "2.3.1",
     "oxfmt": "0.82.0",
@@ -36,7 +35,7 @@
   "engines": {
     "node": ">=22.18.0"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "trustedDependencies": [
     "esbuild",
     "lefthook",

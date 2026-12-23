@@ -12,8 +12,8 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME="0.0.0.0"
 
-# Pin matches package.json packageManager. Node runs the build tools; the runner stage is bun only.
-COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/
+# Pin matches package.json packageManager. Node runs the build tools, bun compiles the executable.
+COPY --from=oven/bun:1.5.0-alpine /usr/local/bin/bun /usr/local/bin/
 RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
 #* ---- Prepare stage ----
@@ -68,15 +68,15 @@ ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
 ENV DATABASE_URL=$DATABASE_URL
 
 RUN bun run build:app
-# bun installs both libc builds of sharp and Next's trace keeps both; the runner is Alpine (musl).
-RUN find apps/app/.next/standalone/node_modules/.bun -maxdepth 1 \
-  \( -name '@img+sharp-linux-*' -o -name '@img+sharp-libvips-linux-*' -o -name '*-gnu@*' \) \
-  -exec rm -rf {} +
+# One native executable holding the server, its pages and the static files. It cannot write to .next at runtime:
+# before adding next/image or cached pages, check that their cache still works.
+WORKDIR /app/apps/app/.next/standalone/apps/app
+RUN cp -r ../../../static .next/static && cp -r ../../../../public public \
+  && bun build --compile --aot --minify ./server.js ".next/server/**/*.js" --asset .next --asset public --outfile /app/service
 
 #* ---- Runner stage ----
-# Bun serves the standalone server.js; `next dev` and `next build` stay on Node.
-FROM oven/bun:1.4.5-alpine AS runner
-RUN apk add --no-cache libc6-compat \
+FROM alpine:3.24 AS runner
+RUN apk add --no-cache libstdc++ libgcc ca-certificates \
   && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 WORKDIR /app
@@ -85,9 +85,6 @@ ENV NODE_ENV=production \
   HOSTNAME="0.0.0.0"
 USER nextjs
 
-COPY --from=builder --chown=nextjs:nodejs /app/apps/app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/apps/app/.next/static ./apps/app/.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/apps/app/public ./apps/app/public
+COPY --from=builder /app/service /app/service
 
-# Exec form: bun is PID 1 and receives SIGTERM directly.
-CMD ["bun", "apps/app/server.js"]
+CMD ["/app/service"]

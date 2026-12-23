@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Tells Deploy whether an image needs a new build since the commit its running image was built from.
-# Usage: image-changed.sh <workspace package> [extra root paths the image is built from...]
+# Usage: image-changed.sh <workspace package>
 # Env: EVENT (github.event_name), DEPLOYED (the tag of the running image: a commit SHA, or anything
 # else for an image no deploy pinned). Writes changed=true|false to $GITHUB_OUTPUT.
 set -euo pipefail
 
 package="$1"
-shift
 output="${GITHUB_OUTPUT:-/dev/stdout}"
 
 result() {
@@ -26,8 +25,8 @@ if ! [[ "${DEPLOYED:-}" =~ ^[0-9a-f]{40}$ ]] || ! git cat-file -e "${DEPLOYED}^{
 fi
 
 # Root files the images are built from, which turbo does not map to a package (the root
-# package.json and bunfig.toml change the install, the ingest image runs scripts/trace-runtime.ts).
-root_inputs=(package.json bun.lock bunfig.toml turbo.json .dockerignore "$@")
+# package.json and bunfig.toml change the install).
+root_inputs=(package.json bun.lock bunfig.toml turbo.json .dockerignore)
 if ! git diff --quiet "$DEPLOYED" HEAD -- "${root_inputs[@]}"; then
   result true "Root build inputs changed since ${DEPLOYED:0:7}: building $package."
 fi

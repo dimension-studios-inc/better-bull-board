@@ -1,14 +1,11 @@
-import { exec } from "node:child_process"
-import path from "node:path"
-import { promisify } from "node:util"
-
 import { db } from "@better-bull-board/db/server"
 import { logger } from "@rharkor/logger"
 import { sql } from "drizzle-orm"
+import { drizzle } from "drizzle-orm/node-postgres"
+import { migrate } from "drizzle-orm/node-postgres/migrator"
+import { Client } from "pg"
 
 import { env } from "./lib/env"
-
-const execAsync = promisify(exec)
 
 /**
  * Runs database migrations for both PostgreSQL and ClickHouse
@@ -42,26 +39,15 @@ async function migratePostgreSQL(): Promise<void> {
     await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('better-bull-board:migrations'))`)
 
-      const dbDir = path.resolve(process.cwd(), "packages/db")
-      const drizzleKit = path.join(dbDir, "node_modules", ".bin", "drizzle-kit")
-      // Same runtime as ingest: the bin's `node` shebang would need Node in the image.
-      const { stderr } = await execAsync(`"${process.execPath}" "${drizzleKit}" migrate`, {
-        cwd: dbDir,
-        env: {
-          ...process.env,
-          DATABASE_URL: process.env.DATABASE_URL,
-        },
+      // Its own connection: the pool's statement timeout would cut a long migration.
+      const client = new Client({
+        connectionString: process.env.DATABASE_URL_NON_POOLING ?? process.env.DATABASE_URL,
       })
-
-      if (stderr) {
-        const filteredStderr = stderr
-          .split("\n")
-          .filter((line) => !line.toLowerCase().includes("warning"))
-          .join("\n")
-
-        if (filteredStderr.trim()) {
-          logger.error("PostgreSQL migration error:", filteredStderr)
-        }
+      await client.connect()
+      try {
+        await migrate(drizzle({ client }), { migrationsFolder: "packages/db/drizzle" })
+      } finally {
+        await client.end()
       }
     })
   } catch (error) {
