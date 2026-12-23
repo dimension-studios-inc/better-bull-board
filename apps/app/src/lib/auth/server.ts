@@ -7,6 +7,7 @@ import { cookies, headers } from "next/headers"
 import { env } from "../env"
 import { COOKIE_NAME } from "./client"
 
+const SESSION_DAYS = 30
 const JWT_SECRET = new TextEncoder().encode(env.JWT_SECRET)
 
 export interface User {
@@ -34,7 +35,7 @@ export async function createToken(user: User): Promise<string> {
   return new SignJWT({ email: user.email })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("1y")
+    .setExpirationTime(`${SESSION_DAYS}d`)
     .sign(JWT_SECRET)
 }
 
@@ -73,7 +74,7 @@ export async function createAuthCookie(token: string): Promise<ResponseCookies> 
   return cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     path: "/",
-    maxAge: 365 * 24 * 60 * 60,
+    maxAge: SESSION_DAYS * 24 * 60 * 60,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
   })
