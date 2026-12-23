@@ -103,6 +103,8 @@ metadata:
   namespace: better-bull-board
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-nginx
+    # The controller serves one Ingress per host: the certificate check has to go in this one
+    acme.cert-manager.io/http01-edit-in-place: "true"
     # The F5 NGINX Ingress Controller only proxies WebSocket upgrades for the listed services
     nginx.org/websocket-services: bbb-ingest-service
     # No heartbeat on the socket: keep idle connections open
@@ -112,9 +114,20 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
+        - "wss.bbb.dimensionstudios.co"
         - "wss.bbb.k3s.dimensionstudios.co"
       secretName: ingest-k3s-letsencrypt-tls
   rules:
+    - host: "wss.bbb.dimensionstudios.co"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bbb-ingest-service
+                port:
+                  number: 8080
     - host: "wss.bbb.k3s.dimensionstudios.co"
       http:
         paths:

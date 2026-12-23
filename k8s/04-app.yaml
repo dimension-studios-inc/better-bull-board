@@ -82,13 +82,26 @@ metadata:
   namespace: better-bull-board
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-nginx
+    # The controller serves one Ingress per host: the certificate check has to go in this one
+    acme.cert-manager.io/http01-edit-in-place: "true"
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
+        - "bbb.dimensionstudios.co"
         - "bbb.k3s.dimensionstudios.co"
       secretName: app-k3s-letsencrypt-tls
   rules:
+    - host: "bbb.dimensionstudios.co"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bbb-app-service
+                port:
+                  number: 80
     - host: "bbb.k3s.dimensionstudios.co"
       http:
         paths:
