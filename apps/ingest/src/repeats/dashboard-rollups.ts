@@ -11,9 +11,11 @@ import { instanceId } from "~/lib/instance"
 
 const DASHBOARD_ROLLUP_LOCK_KEY = "bbb:dashboard-rollups-lock"
 const DASHBOARD_ROLLUP_LOCK_TTL_MS = 1000 * 60 * 55
+/** Recomputed every hour: a run counts in the hour it was created, and can finish hours later. */
+const DASHBOARD_ROLLUP_HOURS = 6
 const DASHBOARD_ROLLUP_RETENTION_MS = 1000 * 60 * 60 * 24 * 30
 
-export const refreshLastCompletedDashboardRollupHour = async () => {
+export const refreshRecentDashboardRollups = async () => {
   const retentionMs = env.AUTO_DELETE_POSTGRES_DATA ?? DASHBOARD_ROLLUP_RETENTION_MS
   const deleteBefore = new Date(Date.now() - retentionMs)
 
@@ -23,10 +25,12 @@ export const refreshLastCompletedDashboardRollupHour = async () => {
     ttlMs: DASHBOARD_ROLLUP_LOCK_TTL_MS,
     run: async () => {
       const start = Date.now()
+      const currentBucket = sql`date_trunc('hour', now() AT TIME ZONE 'UTC')`
+      const firstBucket = sql`${currentBucket} - make_interval(hours => ${DASHBOARD_ROLLUP_HOURS})`
       await db.transaction(async (tx) => {
         await tx.execute(sql`
           DELETE FROM "dashboard_queue_hourly_stats"
-          WHERE "bucket_start" = date_trunc('hour', (now() AT TIME ZONE 'UTC') - interval '1 hour')
+          WHERE "bucket_start" >= ${firstBucket} AND "bucket_start" < ${currentBucket}
         `)
 
         await tx.execute(sql`
@@ -82,8 +86,7 @@ export const refreshLastCompletedDashboardRollupHour = async () => {
             )::bigint AS "pressure_count",
             now()
           FROM "job_runs"
-          WHERE "created_at" >= date_trunc('hour', (now() AT TIME ZONE 'UTC') - interval '1 hour')
-            AND "created_at" < date_trunc('hour', now() AT TIME ZONE 'UTC')
+          WHERE "created_at" >= ${firstBucket} AND "created_at" < ${currentBucket}
           GROUP BY date_trunc('hour', "created_at")::timestamp, "queue"
           ON CONFLICT ("bucket_start", "queue") DO UPDATE SET
             "total_runs" = EXCLUDED."total_runs",
@@ -114,7 +117,7 @@ export const refreshLastCompletedDashboardRollupHour = async () => {
 
 export const startDashboardRollups = () => {
   schedule("0 * * * *", () => {
-    runBackgroundTask(refreshLastCompletedDashboardRollupHour).catch((error: unknown) => {
+    runBackgroundTask(refreshRecentDashboardRollups).catch((error: unknown) => {
       logger.error("Failed to refresh dashboard rollups", { error })
     })
   })
