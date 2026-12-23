@@ -169,6 +169,13 @@
       "when": 1777047500000,
       "tag": "0023_drop_unused_job_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1777047600000,
+      "tag": "0024_job_search_and_log_indexes",
+      "breakpoints": true
     }
   ]
 }

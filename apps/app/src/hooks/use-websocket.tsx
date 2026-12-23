@@ -1,6 +1,6 @@
 "use client"
 
-import { useQueryClient } from "@tanstack/react-query"
+import { type QueryClient, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { createWebSocketTicketApiRoute } from "~/app/api/websocket-ticket/schemas"
@@ -37,6 +37,14 @@ export interface UseWebSocketOptions {
 
 const fetchTicket = apiFetch({ apiRoute: createWebSocketTicketApiRoute, body: undefined })
 
+/** Sent every second: a slower query runs once more when it ends, instead of piling up on the server. */
+const refreshJobsTable = async (queryClient: QueryClient) => {
+  const filters = { queryKey: ["jobs/table"] }
+  const isRunning = queryClient.isFetching(filters) > 0
+  await queryClient.invalidateQueries(filters, { cancelRefetch: false })
+  if (isRunning) await queryClient.invalidateQueries(filters, { cancelRefetch: false })
+}
+
 const useWebSocket = (options: UseWebSocketOptions) => {
   const {
     WEBSOCKET_URL,
@@ -64,8 +72,7 @@ const useWebSocket = (options: UseWebSocketOptions) => {
     (message: WebSocketMessage) => {
       switch (message.type) {
         case "job-refresh":
-          void queryClient.invalidateQueries({ queryKey: ["jobs/table"] })
-          void queryClient.invalidateQueries({ queryKey: ["jobs/stats"] })
+          void refreshJobsTable(queryClient)
           void queryClient.invalidateQueries({ queryKey: ["schedulers/table"] })
           break
         case "single-job-refresh":

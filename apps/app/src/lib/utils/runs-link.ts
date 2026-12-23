@@ -5,7 +5,7 @@ type RunsHrefOptions = {
   status?: string
   /** Only the runs created in this period ending now, in minutes, like the dashboard counts them */
   minutes?: number | null
-  /** Text contained in the run name, queue, job id or error message */
+  /** Part of the run name, queue or error message, or a full job id, run id or scheduler key */
   search?: string | null
 }
 
