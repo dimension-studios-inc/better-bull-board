@@ -33,25 +33,18 @@ interface AuthProviderProps {
 }
 
 async function fetchCurrentUser(): Promise<User | null> {
-  try {
-    const response = await fetch("/api/auth/me")
-    if (response.ok) {
-      const data = (await response.json()) as AuthResponse
-      if (data.success && data.user) {
-        return data.user
-      }
-    }
-  } catch {
-    // Ignore errors - user is not authenticated
-  }
-  return null
+  const response = await fetch("/api/auth/me")
+  if (response.status === 401) return null
+  // Thrown, so the query retries: without a user, the tab gets no live updates
+  if (!response.ok) throw new Error(`Failed to load the current user (${response.status})`)
+  const data = (await response.json()) as AuthResponse
+  return data.user ?? null
 }
 
 const CURRENT_USER_QUERY_KEY = ["auth/me"]
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient()
-  // Never rejects: errors resolve to `null` (not authenticated)
   const { data: user = null, isPending: loading } = useQuery({
     queryKey: CURRENT_USER_QUERY_KEY,
     queryFn: fetchCurrentUser,
