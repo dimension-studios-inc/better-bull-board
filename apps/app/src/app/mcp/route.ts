@@ -29,7 +29,9 @@ const getBearerToken = (request: Request) => {
   return authorization.slice(bearerPrefix.length)
 }
 
-const handleMcpRequest = async (request: Request) => {
+// POST only: the server is stateless and pushes nothing, so GET (its stream) and DELETE (its session) must
+// answer 405. Any other answer to GET makes the client reconnect every second.
+export const POST = async (request: Request) => {
   const token = getBearerToken(request)
   const authInfo = token ? await verifyAccessToken(token, getMcpResource(getOrigin(request))) : null
 
@@ -51,7 +53,3 @@ const handleMcpRequest = async (request: Request) => {
     await server.close()
   }
 }
-
-export const GET = handleMcpRequest
-export const POST = handleMcpRequest
-export const DELETE = handleMcpRequest
