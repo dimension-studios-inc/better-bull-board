@@ -96,6 +96,8 @@ const useWebSocket = (options: UseWebSocketOptions) => {
     [queryClient],
   )
 
+  // The cleanup closes the socket, and connect() opens none once disposed
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     if (!isSignedIn) return undefined
 
