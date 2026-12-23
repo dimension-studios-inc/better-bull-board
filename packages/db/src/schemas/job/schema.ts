@@ -14,6 +14,9 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod"
 
 import { jobStatusEnum, logLevelEnum } from "./enum"
 
+/** Largest value of `delay_ms`, about 24.8 days: a longer delay is stored as this. */
+export const MAX_DELAY_MS = 2_147_483_647
+
 export const jobRunsTable = pgTable(
   "job_runs",
   {

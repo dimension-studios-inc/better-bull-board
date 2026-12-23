@@ -1,4 +1,4 @@
-import { jobRunsTable, jobSchedulersTable, queuesTable } from "@better-bull-board/db"
+import { jobRunsTable, jobSchedulersTable, MAX_DELAY_MS, queuesTable } from "@better-bull-board/db"
 import { db } from "@better-bull-board/db/server"
 import { CronExpressionParser } from "cron-parser"
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm"
@@ -60,9 +60,6 @@ const pendingRun = db
 
 type Schedule = { pattern: string | null; every: number | null; tz: string | null }
 
-const getDueAt = (run: { createdAt: Date; enqueuedAt: Date | null; delayMs: number }) =>
-  (run.enqueuedAt ?? run.createdAt).getTime() + run.delayMs
-
 const getNextCronOccurrence = (pattern: string, tz: string | null, after: number) => {
   try {
     return CronExpressionParser.parse(pattern, { currentDate: after, tz: tz ?? undefined })
@@ -82,6 +79,16 @@ const getNextOccurrence = (
   if (every) return afterIsIteration ? after + every : Math.floor(after / every) * every + every
   if (pattern) return getNextCronOccurrence(pattern, tz, after)
   return null
+}
+
+const getDueAt = (
+  schedule: Schedule,
+  run: { createdAt: Date; enqueuedAt: Date | null; delayMs: number },
+) => {
+  const enqueuedAt = (run.enqueuedAt ?? run.createdAt).getTime()
+  // The real delay was too long to store: BullMQ adds each job during the iteration before it
+  if (run.delayMs >= MAX_DELAY_MS) return getNextOccurrence(schedule, enqueuedAt, false)
+  return enqueuedAt + run.delayMs
 }
 
 const getIntervalMs = ({ pattern, every, tz }: Schedule, at: number) => {
@@ -172,7 +179,7 @@ export const listSchedulers = async (input: z.input<typeof listSchedulersInputSc
   const schedulers = rows.map((row) => {
     const lastRunDueAt =
       row.lastRunCreatedAt && row.lastRunDelayMs !== null
-        ? getDueAt({
+        ? getDueAt(row, {
             createdAt: row.lastRunCreatedAt,
             enqueuedAt: row.lastRunEnqueuedAt,
             delayMs: row.lastRunDelayMs,
@@ -183,7 +190,7 @@ export const listSchedulers = async (input: z.input<typeof listSchedulersInputSc
       row.pendingRunCreatedAt &&
       row.pendingRunDelayMs !== null &&
       (!row.lastRunCreatedAt || row.pendingRunCreatedAt >= row.lastRunCreatedAt)
-        ? getDueAt({
+        ? getDueAt(row, {
             createdAt: row.pendingRunCreatedAt,
             enqueuedAt: row.pendingRunEnqueuedAt,
             delayMs: row.pendingRunDelayMs,
