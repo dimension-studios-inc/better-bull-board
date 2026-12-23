@@ -69,7 +69,7 @@ ENV DATABASE_URL=$DATABASE_URL
 
 RUN bun run build:app
 # One native executable holding the server, its pages and the static files. It cannot write to .next at runtime:
-# before adding next/image or cached pages, check that their cache still works.
+# before adding cached pages, check that their cache still works.
 WORKDIR /app/apps/app/.next/standalone/apps/app
 RUN cp -r ../../../static .next/static && cp -r ../../../../public public \
   && bun build --compile --aot --minify ./server.js ".next/server/**/*.js" --asset .next --asset public --outfile /app/service
