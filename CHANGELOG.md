@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.0...v1.8.1) (2026-12-23)
+
+
+### Bug fixes
+
+* **ingest:** keep the runs scheduled more than 24 days ahead ([#509](https://github.com/dimension-studios-inc/better-bull-board/issues/509)) ([d3cc82d](https://github.com/dimension-studios-inc/better-bull-board/commit/d3cc82d9c4ea76143822f84292ae32f5ecbcfb04))
+
 ## [1.8.0](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.7.3...v1.8.0) (2026-12-23)
 
 
