@@ -1,0 +1,22 @@
+# Needs the Prometheus operator and kube-state-metrics: skip this file without them.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: better-bull-board
+  namespace: better-bull-board
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: better-bull-board
+      rules:
+        # A pod killed for memory restarts at once, so the generic crash loop and not ready alerts stay silent.
+        - alert: BetterBullBoardOOMKilled
+          expr: |
+            increase(kube_pod_container_status_restarts_total{namespace="better-bull-board"}[10m]) > 0
+            and on (namespace, pod, container)
+            kube_pod_container_status_last_terminated_reason{namespace="better-bull-board",reason="OOMKilled"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} ran out of memory and was restarted."

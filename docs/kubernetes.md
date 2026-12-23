@@ -29,6 +29,8 @@ envsubst < k8s/02-secrets-configmap.yaml.template > k8s/02-secrets-configmap.yam
 kubectl apply -f k8s/
 ```
 
+`k8s/06-alerts.yaml` needs the Prometheus operator: leave it out if the cluster does not run it.
+
 Point `k8s/04-app.yaml` and `k8s/05-ingest.yaml` at your registry if you are not using the public ECR images. Postgres is pinned to the digest of its image; rebuild that image only when `.docker/db` changes — see [Docker images](docker-build.md).
 
 `deploy.yml` does not apply the manifests. For each image it reads the commit the running image was built from (its tag) and compares it with the commit being deployed, so an image whose previous build or rollout failed is built again: when neither the package, its workspace dependencies (`turbo ls --affected`) nor the root files it is built from changed, it skips the image and keeps the running one ([`.github/scripts/image-changed.sh`](../.github/scripts/image-changed.sh)). Otherwise it builds the image, points the workload at the tag of the deployed commit (`kubectl set image`) and waits for that rollout, without waiting for the other image. A manual **Run workflow**, or a running image without a commit tag (`:latest` after applying the manifests), builds.
