@@ -62,9 +62,10 @@ ENV DATABASE_URL=$DATABASE_URL
 RUN bun run build:app
 # One native executable holding the server, its pages and the static files. It cannot write to .next at runtime:
 # before adding cached pages, check that their cache still works.
+# `**` skips dot folders, so the OAuth metadata routes the MCP clients read need their own glob.
 WORKDIR /app/apps/app/.next/standalone/apps/app
 RUN cp -r ../../../static .next/static && cp -r ../../../../public public \
-  && bun build --compile --aot --minify ./server.js ".next/server/**/*.js" --asset .next --asset public --outfile /app/service
+  && bun build --compile --aot --minify ./server.js ".next/server/**/*.js" ".next/server/app/.well-known/**/*.js" --asset .next --asset public --outfile /app/service
 
 #* ---- Runner stage ----
 FROM alpine:3.24 AS runner
