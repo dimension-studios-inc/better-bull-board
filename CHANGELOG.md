@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.2](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.1...v1.8.2) (2026-12-23)
+
+
+### Bug fixes
+
+* **ingest:** count retention from when a run is due ([#511](https://github.com/dimension-studios-inc/better-bull-board/issues/511)) ([1f9078d](https://github.com/dimension-studios-inc/better-bull-board/commit/1f9078d4e6de543fdd24c94102e8d6edca524641))
+
 ## [1.8.1](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.0...v1.8.1) (2026-12-23)
 
 
