@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.3](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.2...v1.8.3) (2026-12-23)
+
+
+### Bug fixes
+
+* **app:** compile the OAuth metadata routes into the executable ([#513](https://github.com/dimension-studios-inc/better-bull-board/issues/513)) ([2fa4a80](https://github.com/dimension-studios-inc/better-bull-board/commit/2fa4a80508431b520ed9f7f2eee0f1a7fa90cf3d))
+
 ## [1.8.2](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.1...v1.8.2) (2026-12-23)
 
 
