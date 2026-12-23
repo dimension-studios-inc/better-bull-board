@@ -3,7 +3,7 @@ import { mcpOAuthTokensTable } from "@better-bull-board/db/schemas/mcp/schema"
 import { db } from "@better-bull-board/db/server"
 import { logger } from "@rharkor/logger"
 import { formatDistance } from "date-fns"
-import { inArray, lt, or } from "drizzle-orm"
+import { and, inArray, lt, or, sql } from "drizzle-orm"
 
 import { isStoppingBackgroundTasks, runBackgroundTask } from "~/lib/background-tasks"
 import { withLock } from "~/lib/distributed-lock"
@@ -56,7 +56,16 @@ export const clearData = () => {
           const oldestRuns = db
             .select({ id: jobRunsTable.id })
             .from(jobRunsTable)
-            .where(lt(jobRunsTable.createdAt, deleteDate))
+            .where(
+              and(
+                lt(jobRunsTable.createdAt, deleteDate),
+                // Counted from when the run is due, like in job-upsert; the line above is for the index
+                lt(
+                  sql`${jobRunsTable.createdAt} + ${jobRunsTable.delayMs} * interval '1 millisecond'`,
+                  sql.param(deleteDate, jobRunsTable.createdAt),
+                ),
+              ),
+            )
             .orderBy(jobRunsTable.createdAt)
             .limit(DELETE_BATCH_SIZE)
           const { rowCount } = await db

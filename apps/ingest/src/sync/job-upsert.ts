@@ -46,11 +46,12 @@ const getRunTimestamp = (run: JobRunInsert) => {
   return timestamp ? new Date(timestamp).getTime() : undefined
 }
 
+// Counted from when the run is due: a monthly job is created weeks before it runs
 const isWithinRetention = (run: JobRunInsert, cutoff: number | undefined) => {
   if (!cutoff) return true
 
   const timestamp = getRunTimestamp(run)
-  return timestamp === undefined || timestamp >= cutoff
+  return timestamp === undefined || timestamp + (run.delayMs ?? 0) >= cutoff
 }
 
 export const upsertJobRuns = async (runs: JobRunInsert[]) => {
