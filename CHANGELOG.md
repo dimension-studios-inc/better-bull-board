@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.7.3](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.7.2...v1.7.3) (2026-12-23)
+
+
+### Bug fixes
+
+* **deps:** update bun to v1.4.5 ([#475](https://github.com/dimension-studios-inc/better-bull-board/issues/475)) ([802546f](https://github.com/dimension-studios-inc/better-bull-board/commit/802546f4d4d3bb21b5d4069059e22f81e75aed24))
+* **deps:** update dependencies ([#458](https://github.com/dimension-studios-inc/better-bull-board/issues/458)) ([279cf79](https://github.com/dimension-studios-inc/better-bull-board/commit/279cf79b159b0fd28b021acc5bc61fde940ce89f))
+* **deps:** update dependencies ([#467](https://github.com/dimension-studios-inc/better-bull-board/issues/467)) ([3dce107](https://github.com/dimension-studios-inc/better-bull-board/commit/3dce1073f414f8e6e5273ee384a0c840e0209405))
+* **deps:** update dependencies ([#477](https://github.com/dimension-studios-inc/better-bull-board/issues/477)) ([9725f1f](https://github.com/dimension-studios-inc/better-bull-board/commit/9725f1f697f88a03f00a8f9ff13d150ab94f2562))
+* **deps:** update dependencies ([#480](https://github.com/dimension-studios-inc/better-bull-board/issues/480)) ([0fe5a7b](https://github.com/dimension-studios-inc/better-bull-board/commit/0fe5a7b7b6058586f30ff4e7e92988a75b6ce481))
+* **deps:** update dependencies ([#482](https://github.com/dimension-studios-inc/better-bull-board/issues/482)) ([fd609fd](https://github.com/dimension-studios-inc/better-bull-board/commit/fd609fd95fe43fbd9736ea96a628f47286208fb8))
+* **deps:** update dependencies ([#488](https://github.com/dimension-studios-inc/better-bull-board/issues/488)) ([c68d136](https://github.com/dimension-studios-inc/better-bull-board/commit/c68d1360d7a810af2df736dadf80325fb3d0b936))
+* **deps:** update dependencies ([#490](https://github.com/dimension-studios-inc/better-bull-board/issues/490)) ([c568a85](https://github.com/dimension-studios-inc/better-bull-board/commit/c568a85eed2dd06227cca75c707592a3417e2538))
+* **deps:** update dependencies ([#494](https://github.com/dimension-studios-inc/better-bull-board/issues/494)) ([c42389f](https://github.com/dimension-studios-inc/better-bull-board/commit/c42389f96421bd929bd5dd0805d85a4a75316e64))
+* **deps:** update dependency cronstrue to v3.41.0 ([#472](https://github.com/dimension-studios-inc/better-bull-board/issues/472)) ([ee03c2d](https://github.com/dimension-studios-inc/better-bull-board/commit/ee03c2ddb722e1b0aa2840f6f9676b73d7fbeb80))
+* **deps:** update dependency motion to v14.11.1 ([#463](https://github.com/dimension-studios-inc/better-bull-board/issues/463)) ([fd2d166](https://github.com/dimension-studios-inc/better-bull-board/commit/fd2d166fa60517483818ffe33419aa1a18b1d891))
+* **deps:** update node.js to v24.22.2 ([#459](https://github.com/dimension-studios-inc/better-bull-board/issues/459)) ([9ee2faa](https://github.com/dimension-studios-inc/better-bull-board/commit/9ee2faaad703aaec2fd5a40ec9f05ab0d570b009))
+* **deps:** update node.js to v24.22.3 ([#468](https://github.com/dimension-studios-inc/better-bull-board/issues/468)) ([aa4a0d9](https://github.com/dimension-studios-inc/better-bull-board/commit/aa4a0d9e6eead9ecfffe69623dd57a4383b24e4b))
+* **deps:** update node.js to v24.23.0 ([#492](https://github.com/dimension-studios-inc/better-bull-board/issues/492)) ([d3b030b](https://github.com/dimension-studios-inc/better-bull-board/commit/d3b030bf29a4c8f3c161973d8ae0d019e246db69))
+* **ingest:** delete buffered logs whose run never arrived ([#497](https://github.com/dimension-studios-inc/better-bull-board/issues/497)) ([b5fe2be](https://github.com/dimension-studios-inc/better-bull-board/commit/b5fe2bec8e0a504a5281afe8b791db867a21164b))
+* **ingest:** drop websocket throttle entries once their window ends ([#496](https://github.com/dimension-studios-inc/better-bull-board/issues/496)) ([5525a7a](https://github.com/dimension-studios-inc/better-bull-board/commit/5525a7aed207cab147b938db2268645122566d37))
+* **k8s:** keep postgres on 17 and size requests from measured use ([#499](https://github.com/dimension-studios-inc/better-bull-board/issues/499)) ([f32654b](https://github.com/dimension-studios-inc/better-bull-board/commit/f32654b8bf25c49024d7b341a7ede324004989fd))
+
+
+### Build and deployment
+
+* compile the app and ingest to native executables ([#498](https://github.com/dimension-studios-inc/better-bull-board/issues/498)) ([5bffc9e](https://github.com/dimension-studios-inc/better-bull-board/commit/5bffc9eabe1ffb80a95a6f36525f8f0600917760))
+
 ## [1.7.2](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.7.1...v1.7.2) (2026-11-19)
 
 
