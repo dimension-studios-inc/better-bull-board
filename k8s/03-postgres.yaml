@@ -19,8 +19,8 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: bbb-postgres
-          # Pinned: a restart must never pull another Postgres major, which would refuse the data directory.
-          image: public.ecr.aws/n5q7l0s4/better-bull-board-postgres:17.12@sha256:95a4b3f6249f595366910c454dd027585798825b25d33fbf3b49f0fbcc7993f4
+          # Pinned: a restart must never pull another Postgres major, which would start on an empty directory.
+          image: public.ecr.aws/n5q7l0s4/better-bull-board-postgres:19.0@sha256:b7d3658d818e451df15b95bfa8592117ed86c51bcc5e4d0bf7e81c808d77daa5
           # Postgres defaults target tiny machines (shared_buffers=128MB, work_mem=4MB): size them for the 8Gi limit.
           # Check with `SHOW shared_buffers` and the cache hit ratio / temp files in pg_stat_database.
           args:
@@ -42,8 +42,8 @@ spec:
                 name: bbb-postgres-secret
           volumeMounts:
             - name: bbb-postgres-data
-              mountPath: /var/lib/postgresql/data
-              subPath: bbb-postgres # ensures clean separation in PVC
+              mountPath: /var/lib/postgresql # the image keeps its data in 19/docker below it
+              subPath: bbb-postgres-19 # one directory per major: going back is pointing at the previous one
             # Parallel queries use /dev/shm, limited to 64Mi by default in Kubernetes
             - name: dshm
               mountPath: /dev/shm

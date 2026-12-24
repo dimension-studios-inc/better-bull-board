@@ -49,6 +49,19 @@ The migrator runs all pending migrations in one transaction, so an index cannot 
 
 Locally, run them with `bun run --cwd packages/db db:migrate`.
 
+## Upgrade Postgres to a new major
+
+A new major does not start on the data of the previous one, and changing the image alone starts an empty database. `k8s/03-postgres.yaml` keeps one directory (`subPath`) per major on the same volume, so the previous data stays there to go back to.
+
+1. Check that the volume has room for a second copy of the database.
+2. Start a temporary pod with the new image on the node of `bbb-postgres-0`, with the volume mounted on the new `subPath`.
+3. Scale `bbb-app` and `bbb-ingest` to 0. Events wait in the Redis Streams meanwhile.
+4. In the temporary pod, `pg_dump` from `bbb-postgres-service`, `pg_restore`, then `vacuumdb --analyze-only`. Compare the row counts of both databases.
+5. Delete the temporary pod, apply `k8s/03-postgres.yaml`, and scale the app and the ingest back up.
+6. Delete the previous directory after a few days.
+
+With Docker Compose, dump the old database first, then start the new image on a new volume and restore into it.
+
 ## Verify
 
 ```bash
