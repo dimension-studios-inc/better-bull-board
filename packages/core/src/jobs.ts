@@ -116,7 +116,11 @@ const getSearchConditions = async (search: string) => {
 
   return [
     ...matchingQueues.map((row) => eq(jobRunsTable.queue, row.name)),
-    and(sql`${jobRunsTable.name} <> ${jobRunsTable.queue}`, ilike(jobRunsTable.name, pattern)),
+    // Same condition as ix_job_runs_own_name_created_at_job_id_id_name, or Postgres cannot use it
+    and(
+      sql`${jobRunsTable.name} <> ${jobRunsTable.queue} AND octet_length(${jobRunsTable.name}) <= 1000`,
+      ilike(jobRunsTable.name, pattern),
+    ),
     eq(jobRunsTable.jobId, search),
     eq(jobRunsTable.repeatJobKey, search),
     and(eq(jobRunsTable.status, "failed"), ilike(jobRunsTable.errorMessage, pattern)),
