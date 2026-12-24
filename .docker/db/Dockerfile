@@ -1,6 +1,6 @@
-# The major must match the data directory: another one refuses to start on it.
-FROM postgres:17.12-trixie
+# A new major does not read the data of the previous one: see docs/kubernetes.md.
+FROM postgres:19.0-trixie
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends postgresql-17-pg-uuidv7 \
+  && apt-get install -y --no-install-recommends postgresql-19-pg-uuidv7 \
   && rm -rf /var/lib/apt/lists/*
