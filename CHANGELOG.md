@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.4](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.3...v1.8.4) (2026-12-24)
+
+
+### Performance
+
+* **db:** keep the job search off the runs table ([#516](https://github.com/dimension-studios-inc/better-bull-board/issues/516)) ([6ec8c8b](https://github.com/dimension-studios-inc/better-bull-board/commit/6ec8c8ba7561075cac3aa2c10702336c65246446))
+
 ## [1.8.3](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.2...v1.8.3) (2026-12-23)
 
 
