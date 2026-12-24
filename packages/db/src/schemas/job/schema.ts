@@ -86,7 +86,7 @@ export const jobRunsTable = pgTable(
     // Only holds the runs whose name the search cannot find by queue, which it reads without the table
     index("ix_job_runs_own_name_created_at_job_id_id_name")
       .on(t.createdAt, t.jobId, t.id, t.name)
-      .where(sql`${t.name} <> ${t.queue}`),
+      .where(sql`${t.name} <> ${t.queue} AND octet_length(${t.name}) <= 1000`),
     // Latest runs of a scheduler, for the schedulers page
     index("ix_job_runs_repeat_key_created_at")
       .on(t.repeatJobKey, t.createdAt)
