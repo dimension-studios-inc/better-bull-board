@@ -36,9 +36,9 @@
         "bullmq": "6.7.14",
         "cn": "0.5.2",
         "cookies-next": "6.2.0",
-        "cronstrue": "3.68.0",
+        "cronstrue": "3.69.0",
         "date-fns": "4.4.0",
-        "ioredis": "6.1.1",
+        "ioredis": "6.2.0",
         "jose": "6.3.1",
         "lucide-react": "1.91.0",
         "motion": "14.14.0",
@@ -73,7 +73,7 @@
         "@t3-oss/env-core": "0.13.11",
         "bullmq": "6.7.14",
         "date-fns": "4.4.0",
-        "ioredis": "6.1.1",
+        "ioredis": "6.2.0",
         "node-cron": "4.6.0",
         "redlock": "5.0.0-beta.2",
         "ws": "8.23.2",
@@ -117,7 +117,7 @@
         "@t3-oss/env-core": "0.13.11",
         "bullmq": "6.7.14",
         "drizzle-orm": "0.45.4",
-        "ioredis": "6.1.1",
+        "ioredis": "6.2.0",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -132,7 +132,7 @@
       "version": "0.0.0-development",
       "dependencies": {
         "@t3-oss/env-core": "0.13.11",
-        "ioredis": "6.1.1",
+        "ioredis": "6.2.0",
         "pino": "10.4.0",
         "zod": "4.6.7",
       },
@@ -192,7 +192,7 @@
         "@modelcontextprotocol/sdk": "1.32.2",
         "@t3-oss/env-core": "0.13.11",
         "bullmq": "6.7.14",
-        "ioredis": "6.1.1",
+        "ioredis": "6.2.0",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -1164,7 +1164,7 @@
 
     "cron-parser": ["cron-parser@5.10.7", "", { "dependencies": { "luxon": "^3.7.2" } }, "sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q=="],
 
-    "cronstrue": ["cronstrue@3.68.0", "", { "bin": { "cronstrue": "bin/cli.js" } }, "sha512-mXJX7U/+jedqeDYbMgVouTf6Xlj/tHXWG0626X+82CXrIzmYwyEdT6GIYSQduFk0g6OecYJT1uVYzx7Mlk09Hg=="],
+    "cronstrue": ["cronstrue@3.69.0", "", { "bin": { "cronstrue": "bin/cli.js" } }, "sha512-zn3jLjOzRZFiFRJTZpHqAoipzFDHo5VzvU3bUnfuh5DeKGk6LHzjYwyAoIz42FC4X/vi7C/26UDRrg1k588Xcg=="],
 
     "cross-spawn": ["cross-spawn@7.1.2", "", { "dependencies": { "path-key": "^3.1.0", "shebang-command": "^2.0.0", "which": "^2.0.1" } }, "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg=="],
 
@@ -1424,7 +1424,7 @@
 
     "internmap": ["internmap@2.0.3", "", {}, "sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg=="],
 
-    "ioredis": ["ioredis@6.1.1", "", { "dependencies": { "@ioredis/commands": "2.4.0", "debug": "4.4.3", "denque": "2.1.0", "redis-errors": "1.2.0", "standard-as-callback": "2.1.0" } }, "sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ=="],
+    "ioredis": ["ioredis@6.2.0", "", { "dependencies": { "@ioredis/commands": "2.4.0", "debug": "4.4.3", "denque": "2.1.0", "redis-errors": "1.2.0", "standard-as-callback": "2.1.0" } }, "sha512-83CkI1bvtxX/Cw02kXUpLe4vrc5UX1N4q3iQawwXTiM2/+G0zSzkvUrTxn8fW4dCuWe5yDOd/HoYfmGLtk4Nfg=="],
 
     "ip-address": ["ip-address@10.7.8", "", {}, "sha512-+8FnKCMojco38ZaIPeXH3tuGvPugGeu9qn3047/yst8m7wfd4B9H4rXTi9rD3hRTIQqYEj8EAea0MpBHR0m6Lg=="],
 
