@@ -67,7 +67,7 @@ jobs:
             echo "latest=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: googleapis/release-please-action@v5.0.2
+      - uses: googleapis/release-please-action@v5.0.3
         if: steps.head.outputs.latest == 'true'
         with:
           token: ${{ steps.generate_token.outputs.token }}
