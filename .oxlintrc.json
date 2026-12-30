@@ -112,6 +112,13 @@
   },
   "overrides": [
     {
+      // Declaration files have no method bodies, so a declared private member can never be "used" there.
+      "files": ["**/*.d.ts"],
+      "rules": {
+        "eslint/no-unused-private-class-members": "off"
+      }
+    },
+    {
       "files": ["apps/app/**", "packages/ui/**"],
       "plugins": ["react", "nextjs", "jsx-a11y"],
       "env": {
