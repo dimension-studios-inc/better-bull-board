@@ -35,6 +35,11 @@ export class Worker<
     this.getJobTags = opts.getJobTags
     // this.startLivenessProbe();
 
+    // BullMQ keeps a result it could not stringify on the job it fails; the terminal event needs to stringify it.
+    this.on("failed", (job) => {
+      if (job) job.returnvalue = null as ResultType
+    })
+
     void this.waitingJobsEvent()
   }
 
@@ -50,6 +55,25 @@ export class Worker<
   //     );
   //   }, 5000);
   // }
+
+  /** Never throws: an error escaping `processJob` stops BullMQ's main loop, and its jobs wait forever. */
+  private async emitJobEvent(
+    event: Pick<
+      Parameters<typeof emitJobSyncEvent<DataType, ResultType, NameType>>[0],
+      "job" | "tags" | "phase" | "state"
+    >,
+  ) {
+    try {
+      await emitJobSyncEvent({
+        redis: this.ioredis,
+        workerId: this.id,
+        queueName: this.name,
+        ...event,
+      })
+    } catch (err) {
+      log.error({ err, jobId: event.job.id }, `Failed to send the ${event.phase} event of a job`)
+    }
+  }
 
   private async waitingJobsEvent() {
     const queueName = this.name
@@ -83,12 +107,9 @@ export class Worker<
           )
           const isWaiting = await job.isWaiting()
           if (!isWaiting) return
-          await emitJobSyncEvent({
-            redis: this.ioredis,
-            workerId: this.id,
+          await this.emitJobEvent({
             job: job as Job<DataType, ResultType, NameType>,
             tags,
-            queueName,
             phase: "waiting",
             state: "waiting",
           })
@@ -136,17 +157,8 @@ export class Worker<
       throw new Error("Job ID is required")
     }
     const tags = this.getJobTags?.(job).filter(isDefinedString)
-    const queueName = job.queueName
     //* Register the job
-    await emitJobSyncEvent({
-      redis: this.ioredis,
-      workerId: this.id,
-      job,
-      tags,
-      queueName,
-      phase: "active",
-      state: "active",
-    })
+    await this.emitJobEvent({ job, tags, phase: "active", state: "active" })
     try {
       //* Process
       return await super.processJob(job, token, fetchNextCallback)
@@ -154,14 +166,7 @@ export class Worker<
       //* Complete
       // When success: finishedOn is set and returnvalue is updated
       // When fail: failedReason, finishedOn and stacktrace are set
-      await emitJobSyncEvent({
-        redis: this.ioredis,
-        workerId: this.id,
-        job,
-        tags,
-        queueName,
-        phase: "terminal",
-      })
+      await this.emitJobEvent({ job, tags, phase: "terminal" })
     }
   }
 }
