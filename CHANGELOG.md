@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.8.5](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.4...v1.8.5) (2027-01-01)
+
+
+### Bug fixes
+
+* **client:** keep a worker running when one of its job events fails ([#531](https://github.com/dimension-studios-inc/better-bull-board/issues/531)) ([5067a3c](https://github.com/dimension-studios-inc/better-bull-board/commit/5067a3ca5c247279bbd06e2d0a611990fa93d526))
+* **deps:** update dependencies ([#521](https://github.com/dimension-studios-inc/better-bull-board/issues/521)) ([6d02009](https://github.com/dimension-studios-inc/better-bull-board/commit/6d0200944e80a0e312a980678c6edf0bb300ff86))
+* **deps:** update dependencies ([#529](https://github.com/dimension-studios-inc/better-bull-board/issues/529)) ([c6a35c1](https://github.com/dimension-studios-inc/better-bull-board/commit/c6a35c1a6ea833956a5c0a148bc531f62ce58bd4))
+* **deps:** update dependency ws to v8.23.4 [security] ([#530](https://github.com/dimension-studios-inc/better-bull-board/issues/530)) ([3059de0](https://github.com/dimension-studios-inc/better-bull-board/commit/3059de0000a6d84c213a50007828463f6762751e))
+
 ## [1.8.4](https://github.com/dimension-studios-inc/better-bull-board/compare/v1.8.3...v1.8.4) (2026-12-24)
 
 
