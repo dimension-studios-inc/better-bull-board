@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.4](https://github.com/dimension-studios-inc/better-bull-board/compare/client-v0.2.3...client-v0.2.4) (2027-01-01)
+
+
+### Bug fixes
+
+* **client:** keep a worker running when one of its job events fails ([#531](https://github.com/dimension-studios-inc/better-bull-board/issues/531)) ([5067a3c](https://github.com/dimension-studios-inc/better-bull-board/commit/5067a3ca5c247279bbd06e2d0a611990fa93d526))
+* **deps:** update dependencies ([#458](https://github.com/dimension-studios-inc/better-bull-board/issues/458)) ([279cf79](https://github.com/dimension-studios-inc/better-bull-board/commit/279cf79b159b0fd28b021acc5bc61fde940ce89f))
+* **deps:** update dependencies ([#467](https://github.com/dimension-studios-inc/better-bull-board/issues/467)) ([3dce107](https://github.com/dimension-studios-inc/better-bull-board/commit/3dce1073f414f8e6e5273ee384a0c840e0209405))
+* **deps:** update dependencies ([#477](https://github.com/dimension-studios-inc/better-bull-board/issues/477)) ([9725f1f](https://github.com/dimension-studios-inc/better-bull-board/commit/9725f1f697f88a03f00a8f9ff13d150ab94f2562))
+* **deps:** update dependencies ([#480](https://github.com/dimension-studios-inc/better-bull-board/issues/480)) ([0fe5a7b](https://github.com/dimension-studios-inc/better-bull-board/commit/0fe5a7b7b6058586f30ff4e7e92988a75b6ce481))
+* **deps:** update dependencies ([#482](https://github.com/dimension-studios-inc/better-bull-board/issues/482)) ([fd609fd](https://github.com/dimension-studios-inc/better-bull-board/commit/fd609fd95fe43fbd9736ea96a628f47286208fb8))
+* **deps:** update dependencies ([#490](https://github.com/dimension-studios-inc/better-bull-board/issues/490)) ([c568a85](https://github.com/dimension-studios-inc/better-bull-board/commit/c568a85eed2dd06227cca75c707592a3417e2538))
+* **deps:** update dependencies ([#521](https://github.com/dimension-studios-inc/better-bull-board/issues/521)) ([6d02009](https://github.com/dimension-studios-inc/better-bull-board/commit/6d0200944e80a0e312a980678c6edf0bb300ff86))
+* **deps:** update dependencies ([#529](https://github.com/dimension-studios-inc/better-bull-board/issues/529)) ([c6a35c1](https://github.com/dimension-studios-inc/better-bull-board/commit/c6a35c1a6ea833956a5c0a148bc531f62ce58bd4))
+
 ## [0.2.3](https://github.com/dimension-studios-inc/better-bull-board/compare/client-v0.2.2...client-v0.2.3) (2026-11-18)
 
 
